@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Busetas Cúcuta En Vivo</title>
+<meta name="theme-color" content="#0e1319">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script src="seguimiento.js" defer></script>
+<script src="acceso.js" defer></script>
+<script src="app.js" defer></script>
+<script src="accesibilidad.js" defer></script>
+<script src="administracion.js" defer></script>
+</head>
+<body class="signed-out">
+<a class="skip" href="#screen">Saltar al contenido</a>
+<header><div><h1>Busetas Cúcuta En Vivo</h1><p>Sistema de Movilidad - Norte de Santander</p></div><div class="header-actions"><a class="help-link" href="#ayuda">Ayuda</a><button id="logout" class="action outline" type="button">Salir</button></div></header>
+<nav aria-label="Pantallas">
+  <a href="#inicio">Inicio</a><a href="#mapa">Mapa</a><a href="#rutas">Rutas</a><a href="#buscar">Buscar</a>
+  <a href="#historial">Historial</a><a href="#info">Info</a><a href="#administracion" id="admin-nav" hidden>Admin</a>
+</nav>
+<main id="screen" tabindex="-1">
+  <section id="acceso" class="page access-page" aria-labelledby="access-title">
+    <article class="card access-card">
+      <p class="access-brand">Busetas Cúcuta En Vivo</p>
+      <h2 id="access-title">Ingresa a tu cuenta</h2>
+      <p class="intro">Elige cómo quieres entrar.</p>
+      <fieldset class="role-options"><legend>Tipo de cuenta</legend>
+        <label><input type="radio" name="access-role" value="passenger" checked> Usuario</label>
+        <label><input type="radio" name="access-role" value="admin"> Administrador</label>
+      </fieldset>
+      <form id="access-form">
+        <label id="name-field" hidden>Nombre<input name="name" maxlength="70" autocomplete="name"></label>
+        <label>Correo electrónico<input name="email" type="email" maxlength="150" autocomplete="username" required></label>
+        <label>Contraseña<input name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
+        <p id="access-status" role="status" aria-live="polite"></p>
+        <button class="action" type="submit" id="access-submit">Ingresar</button>
+      </form>
+      <button type="button" class="action outline" id="access-toggle">Registrarme como usuario</button>
+      <p id="access-help" class="meta">Tus cuentas se guardan en esta instalación.</p>
+    </article>
+  </section>
+  <section id="inicio" class="page" aria-labelledby="home-title" hidden>
+    <div class="card home-panel"><h2 id="home-title">Inicio de pasajeros</h2>
+    <p class="intro">¿A dónde vas en Cúcuta?</p>
+    <a class="destination home-search" href="#buscar">Buscar un destino</a>
+    <div class="actions"><a class="action outline" href="#mapa">Abrir mapa</a><a class="action outline" href="#rutas">Ver todas las rutas</a></div></div>
+    <div id="admin-shortcut" hidden><a class="admin-link" href="#administracion">Panel de administración</a></div>
+    <h3 class="home-heading">Rutas disponibles</h3><div id="home-routes"></div>
+  </section>
+  <section id="mapa" aria-label="Mapa" hidden>
+    <div class="start-actions"><a class="destination" href="#buscar">¿A dónde vas?</a><button type="button" class="outline action" data-read="current">Escuchar</button></div>
+    <div class="filters" id="filters" aria-label="Filtrar recorridos"></div>
+    <div class="map" id="map">
+      <div class="blocks" aria-hidden="true"></div><div class="river" aria-hidden="true"></div>
+      <div class="map-panel"><div><strong>Mapa de Cúcuta</strong><small>Plano esquemático · GPS simulado</small></div>
+        <button id="toggle" aria-pressed="false">Pausar</button></div>
+      <div id="tracks" aria-label="Recorridos y paradas"></div><div id="bus"></div>
+    </div>
+  </section>
+  <section id="rutas" class="page" hidden>
+    <h2>Rutas Disponibles en Cúcuta</h2>
+    <p class="intro">Selecciona una ruta para monitorearla en el mapa de demostración.</p>
+    <div id="routes"></div>
+  </section>
+  <section id="buscar" class="page" hidden>
+    <h2>¿A dónde quieres ir en Cúcuta?</h2>
+    <p class="intro">Busca tu destino (ej: UFPS, Terminal, San Luis, Ventura Plaza)</p>
+    <input id="query" type="search" aria-label="Destino" placeholder="Escribe tu destino" autocomplete="off">
+    <div id="results" aria-live="polite"></div>
+  </section>
+  <section id="historial" class="page" hidden>
+    <h2>Historial de Rutas Tomadas</h2>
+    <p class="intro">Aquí puedes ver el registro de las busetas y recorridos que has utilizado.</p>
+    <div id="history"></div>
+  </section>
+  <section id="info" class="page" hidden>
+    <h2>Información de Transporte - Cúcuta</h2>
+    <p class="intro">Datos útiles sobre el sistema de busetas en Cúcuta, Norte de Santander.</p>
+    <article class="card info"><h3><b>$</b> Tarifa de referencia</h3><p>• Pasaje general urbano: $2.800 COP<br>• Horario nocturno / festivos: Puede aplicar recargo según empresa transportadora.</p></article>
+    <article class="card info"><h3><b>☎</b> Líneas de Atención y Emergencia</h3><p>• Secretaría de Tránsito y Transporte de Cúcuta: (607) 571 1111<br>• Policía Metropolitana de Cúcuta: 123<br>• Terminal de Transportes de Cúcuta: (607) 574 8888</p></article>
+    <article class="card info"><h3><b>💡</b> Consejos para Viajar en Buseta</h3><ol><li>Hazle señal al conductor con anticipación en el paradero autorizado.</li><li>Ten el pago exacto listo al abordar.</li><li>Solicita tu parada con prudencia avisando con tiempo («¡Bajan!»).</li></ol></article>
+  </section>
+  <section id="administracion" class="page" hidden>
+    <h2>Panel de administración</h2>
+    <p class="intro">Gestiona las rutas y asigna las busetas que aparecen en el mapa. Los cambios se guardan en esta instalación.</p>
+    <p id="admin-status" role="status" aria-live="polite"></p>
+    <article class="card admin-card"><h3>Agregar ruta</h3>
+    <form id="route-form">
+      <div class="admin-fields">
+        <label>Código de ruta<input name="code" required maxlength="8" placeholder="Ej. A2" autocapitalize="characters"></label>
+        <label>Color<select name="color"><option value="#2977f5">Azul</option><option value="#00e382">Verde</option><option value="#ffa800">Amarillo</option></select></label>
+      </div>
+      <label>Nombre<input name="title" required maxlength="70" placeholder="Ej. Centro - El Salado"></label>
+      <div class="admin-fields">
+        <label>Origen<input name="origin" required maxlength="70"></label>
+        <label>Destino<input name="destination" required maxlength="70"></label>
+      </div>
+      <label>Paradas, una por línea<textarea name="stops" required rows="3" maxlength="1800"></textarea></label>
+      <label>Duración estimada en minutos<input name="duration" required type="number" value="25" min="1" max="180"></label>
+      <button type="submit" class="action">Agregar ruta</button>
+    </form></article>
+    <article class="card admin-card"><h3>Asignar buseta a una ruta</h3>
+    <form id="assignment-form">
+      <label>Ruta<select name="route" id="assignment-route" required></select></label>
+      <div class="admin-fields">
+        <label>Número de buseta<input name="bus" required type="number" min="1" max="99999"></label>
+        <label>Placa<input name="plate" required maxlength="12" placeholder="Ej. TTA-145"></label>
+      </div>
+      <label>Conductor<input name="driver" required maxlength="70"></label>
+      <button type="submit" class="action">Asignar buseta</button>
+    </form></article>
+    <h3 class="home-heading">Rutas registradas</h3><div id="admin-routes"></div>
+    <a class="admin-link" href="#inicio">Volver al inicio de pasajeros</a>
+  </section>
+  <section id="ayuda" class="page" hidden>
+    <h2>Ayuda y accesibilidad</h2>
+    <p class="intro">Consulta los recorridos con TalkBack, un lector de pantalla o los botones de lectura.</p>
+    <article class="card info">
+      <h3>Guía de voz</h3>
+      <p>Busca un destino y abre la ruta que prefieras. El botón Escuchar anuncia el sentido, el próximo paradero y la llegada estimada.</p>
+      <div class="actions"><button type="button" class="action" data-read="guide">Escuchar guía</button>
+      <button type="button" class="action outline" id="stop-voice">Detener voz</button></div>
+    </article>
+    <article class="card info"><h3>Lectura y contraste</h3><p>Aumenta el tamaño de los textos y mejora el contraste de los controles.</p>
+      <div class="actions"><button type="button" class="action outline" data-setting="large-text" aria-pressed="false">Texto grande</button>
+      <button type="button" class="action outline" data-setting="high-contrast" aria-pressed="false">Alto contraste</button></div>
+    </article>
+    <article class="card info"><h3>Ventajas para tu viaje</h3>
+      <ul><li>Encuentra rutas por destino o por nombre de parada.</li><li>Consulta el sentido y las paradas de cada recorrido.</li><li>Guarda recorridos frecuentes en tu historial.</li></ul>
+    </article>
+    <article class="card info" id="install-card"><h3>Usar como aplicación</h3>
+      <p id="install-guide">Puedes seguir usando esta versión web en el navegador. Si tu navegador ofrece instalación, también puedes abrirla desde un icono.</p>
+      <div class="actions"><button type="button" class="action" id="install-app">Instalar app web</button></div>
+    </article>
+  </section>
+</main>
+
+<div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
