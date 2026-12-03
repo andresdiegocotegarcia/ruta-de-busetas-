@@ -3,7 +3,17 @@
   let installPrompt;
   const installButton = byId('install-app');
   const installGuide = byId('install-guide');
-  const guide = 'Bienvenido a Busetas Cúcuta. Usa Buscar y escribe tu destino. Pulsa una ruta para consultar su recorrido. En el mapa puedes elegir una ruta y pulsar Escuchar para conocer el próximo paradero. Los datos de seguimiento son simulados.';
+  const guide = byId('voice-guide');
+  const fontSize = byId('font-size');
+  const settings = [...document.querySelectorAll('[data-setting]')];
+
+  function savePreference(key, value) {
+    try { localStorage.setItem(key, value); } catch {}
+  }
+
+  function readPreference(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
 
   function stopVoice() {
     if (android) android.stop();
@@ -11,6 +21,7 @@
   }
 
   function speak(text) {
+    guide.pause();
     if (android) {
       android.speak(text);
     } else if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
@@ -24,28 +35,49 @@
     }
   }
 
-  for (const control of document.querySelectorAll('[data-setting]')) {
+  function applyFontSize(value) {
+    fontSize.value = value;
+    document.documentElement.dataset.fontSize = value;
+  }
+
+  const savedSize = readPreference('busetas-font-size');
+  applyFontSize([...fontSize.options].some(option => option.value === savedSize) ? savedSize :
+    readPreference('large-text') === 'on' ? '125' : '100');
+  fontSize.addEventListener('change', () => {
+    applyFontSize(fontSize.value);
+    savePreference('busetas-font-size', fontSize.value);
+  });
+
+  function applySetting(control, active) {
     const key = control.dataset.setting;
-    function apply(active) {
-      document.body.classList.toggle(key, active);
-      control.setAttribute('aria-pressed', active);
-    }
-    try { apply(localStorage.getItem(key) === 'on'); } catch {}
+    document.body.classList.toggle(key, active);
+    control.setAttribute('aria-pressed', active);
+    if (key === 'reduce-motion' && active) setTrackingPaused(true);
+  }
+
+  for (const control of settings) {
+    const key = control.dataset.setting;
+    applySetting(control, readPreference(key) === 'on');
     control.addEventListener('click', () => {
       const active = control.getAttribute('aria-pressed') !== 'true';
-      apply(active);
-      try { localStorage.setItem(key, active ? 'on' : 'off'); } catch {}
+      applySetting(control, active);
+      savePreference(key, active ? 'on' : 'off');
     });
   }
+  byId('reset-preferences').addEventListener('click', () => {
+    applyFontSize('100');
+    savePreference('busetas-font-size', '100');
+    for (const control of settings) {
+      applySetting(control, false);
+      savePreference(control.dataset.setting, 'off');
+    }
+    byId('preferences-status').textContent = 'Se restablecieron los ajustes de accesibilidad.';
+  });
 
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-read]');
     if (!button) return;
     const value = button.dataset.read;
-    if (value === 'guide') {
-      speak(guide);
-      return;
-    }
     const route = findRoute(value === 'current' ? selected || filter : value);
     if (!route) {
       speak('Rutas disponibles. ' + routes.map(item => item.id + ', ' + item.title).join('. ') + '.');
@@ -65,6 +97,7 @@
       route.stops[current.stop] + '. Llegada estimada: ' + current.eta + ' minutos.');
   });
   byId('stop-voice').addEventListener('click', stopVoice);
+  guide.addEventListener('play', stopVoice);
 
   if (android || window.matchMedia('(display-mode: standalone)').matches) {
     installGuide.textContent = 'Ya estás usando la versión instalada.';

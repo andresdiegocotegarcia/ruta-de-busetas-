@@ -15,10 +15,10 @@
 </head>
 <body class="signed-out">
 <a class="skip" href="#screen">Saltar al contenido</a>
-<header><div><h1>Busetas Cúcuta En Vivo</h1><p>Sistema de Movilidad - Norte de Santander</p></div><div class="header-actions"><a class="help-link" href="#ayuda">Ayuda</a><button id="logout" class="action outline" type="button">Salir</button></div></header>
+<header><div><h1>Busetas Cúcuta En Vivo</h1><p>Sistema de Movilidad - Norte de Santander</p></div><div class="header-actions"><a class="help-link" href="#ayuda">Ayuda y accesibilidad</a><a class="action outline" id="login-link" href="#acceso">Ingresar</a><button id="logout" class="action outline" type="button">Salir</button></div></header>
 <nav aria-label="Pantallas">
   <a href="#inicio">Inicio</a><a href="#mapa">Mapa</a><a href="#rutas">Rutas</a><a href="#buscar">Buscar</a>
-  <a href="#historial">Historial</a><a href="#info">Info</a><a href="#administracion" id="admin-nav" hidden>Admin</a>
+  <a href="#historial" id="history-nav" hidden>Historial</a><a href="#info">Información</a><a href="#administracion" id="admin-nav" hidden>Admin</a>
 </nav>
 <main id="screen" tabindex="-1">
   <section id="acceso" class="page access-page" aria-labelledby="access-title">
@@ -26,6 +26,7 @@
       <p class="access-brand">Busetas Cúcuta En Vivo</p>
       <h2 id="access-title">Ingresa a tu cuenta</h2>
       <p class="intro">Elige cómo quieres entrar.</p>
+      <div class="actions access-links"><a class="action outline" href="#inicio">Consultar sin cuenta</a><a class="action outline help-link" href="#ayuda">Accesibilidad</a></div>
       <fieldset class="role-options"><legend>Tipo de cuenta</legend>
         <label><input type="radio" name="access-role" value="passenger" checked> Usuario</label>
         <label><input type="radio" name="access-role" value="admin"> Administrador</label>
@@ -49,14 +50,20 @@
     <div id="admin-shortcut" hidden><a class="admin-link" href="#administracion">Panel de administración</a></div>
     <h3 class="home-heading">Rutas disponibles</h3><div id="home-routes"></div>
   </section>
-  <section id="mapa" aria-label="Mapa" hidden>
+  <section id="mapa" aria-labelledby="map-title" hidden>
+    <h2 id="map-title">Mapa de Cúcuta</h2>
     <div class="start-actions"><a class="destination" href="#buscar">¿A dónde vas?</a><button type="button" class="outline action" data-read="current">Escuchar</button></div>
-    <div class="filters" id="filters" aria-label="Filtrar recorridos"></div>
+    <div class="filters" id="filters" role="group" aria-label="Filtrar recorridos"></div>
+    <div class="map-alternative">
+      <a class="action outline" href="#rutas">Consultar recorridos y paradas en texto</a>
+      <label for="bus-selection">Consultar el próximo paradero y la llegada simulada</label>
+      <select id="bus-selection"></select>
+    </div>
     <div class="map" id="map">
       <div class="blocks" aria-hidden="true"></div><div class="river" aria-hidden="true"></div>
-      <div class="map-panel"><div><strong>Mapa de Cúcuta</strong><small>Plano esquemático · GPS simulado</small></div>
-        <button id="toggle" aria-pressed="false">Pausar</button></div>
-      <div id="tracks" aria-label="Recorridos y paradas"></div><div id="bus"></div>
+      <div class="map-panel"><small>Plano esquemático · GPS simulado</small>
+        <button id="toggle" type="button" aria-pressed="false">Pausar seguimiento</button><span id="tracking-state" aria-hidden="true"></span></div>
+      <div id="bus"></div><div id="tracks" role="group" aria-label="Mapa visual de recorridos y paradas"></div>
     </div>
   </section>
   <section id="rutas" class="page" hidden>
@@ -67,8 +74,10 @@
   <section id="buscar" class="page" hidden>
     <h2>¿A dónde quieres ir en Cúcuta?</h2>
     <p class="intro">Busca tu destino (ej: UFPS, Terminal, San Luis, Ventura Plaza)</p>
-    <input id="query" type="search" aria-label="Destino" placeholder="Escribe tu destino" autocomplete="off">
-    <div id="results" aria-live="polite"></div>
+    <label for="query">Destino o paradero</label>
+    <input id="query" type="search" placeholder="Ejemplo: Terminal" autocomplete="off">
+    <p id="search-status" class="sr-only" role="status"></p>
+    <div id="results"></div>
   </section>
   <section id="historial" class="page" hidden>
     <h2>Historial de Rutas Tomadas</h2>
@@ -116,24 +125,64 @@
   </section>
   <section id="ayuda" class="page" hidden>
     <h2>Ayuda y accesibilidad</h2>
-    <p class="intro">Consulta los recorridos con TalkBack, un lector de pantalla o los botones de lectura.</p>
+    <p class="intro">Usa Tab para recorrer los controles y Enter para activarlos. También puedes consultar las rutas con un lector de pantalla o con los botones de lectura.</p>
     <article class="card info">
       <h3>Guía de voz</h3>
-      <p>Busca un destino y abre la ruta que prefieras. El botón Escuchar anuncia el sentido, el próximo paradero y la llegada estimada.</p>
-      <div class="actions"><button type="button" class="action" data-read="guide">Escuchar guía</button>
-      <button type="button" class="action outline" id="stop-voice">Detener voz</button></div>
+      <img class="guide-icon" src="bus-192.png" alt="" width="48" height="48">
+      <p id="voice-transcript">Usa Buscar y escribe tu destino. Abre una ruta para consultar su recorrido. En el mapa puedes elegir una ruta y pulsar Escuchar para conocer el próximo paradero. Los datos de seguimiento son simulados.</p>
+      <audio id="voice-guide" controls preload="metadata" src="guia.wav" aria-label="Audio de la guía de uso"></audio>
+      <div class="actions"><button type="button" class="action outline" id="stop-voice">Detener lectura de rutas</button></div>
     </article>
-    <article class="card info"><h3>Lectura y contraste</h3><p>Aumenta el tamaño de los textos y mejora el contraste de los controles.</p>
-      <div class="actions"><button type="button" class="action outline" data-setting="large-text" aria-pressed="false">Texto grande</button>
-      <button type="button" class="action outline" data-setting="high-contrast" aria-pressed="false">Alto contraste</button></div>
+    <article class="card info preferences"><h3>Ajustes de accesibilidad</h3>
+      <label for="font-size">Tamaño de letra</label>
+      <select id="font-size">
+        <option value="100">Normal (100 %)</option>
+        <option value="125">Grande (125 %)</option>
+        <option value="150">Muy grande (150 %)</option>
+        <option value="200">Extra grande (200 %)</option>
+      </select>
+      <div class="actions">
+        <button type="button" class="action outline" data-setting="high-contrast" aria-pressed="false">Alto contraste</button>
+        <button type="button" class="action outline" data-setting="reduce-motion" aria-pressed="false">Reducir movimiento</button>
+        <button type="button" class="action outline" id="reset-preferences">Restablecer ajustes</button>
+      </div>
+      <p id="preferences-status" role="status"></p>
     </article>
+    <p class="declaration-link"><a class="action outline" href="#declaracion">Declaración de accesibilidad</a></p>
     <article class="card info"><h3>Ventajas para tu viaje</h3>
       <ul><li>Encuentra rutas por destino o por nombre de parada.</li><li>Consulta el sentido y las paradas de cada recorrido.</li><li>Guarda recorridos frecuentes en tu historial.</li></ul>
+    </article>
+    <article class="card info"><h3>Accesibilidad del transporte</h3>
+      <p>La aplicación usa datos de demostración. El acceso sin escalones, las rampas, el espacio para sillas de ruedas, los avisos de parada y la asistencia están por confirmar. Consulta a la empresa transportadora o a la Secretaría de Tránsito antes del viaje si necesitas alguna de estas condiciones.</p>
+      <ul class="reference-links">
+        <li><a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=37150">Ley 1346 de 2009 · Convención sobre los derechos de las personas con discapacidad</a></li>
+        <li><a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=52081">Ley 1618 de 2013 · Derechos, accesibilidad y transporte</a></li>
+        <li><a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=77889">Decreto 1079 de 2015 · Sector transporte</a></li>
+        <li><a href="https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_mintic_1519_2020.htm">Resolución MinTIC 1519 de 2020 · Accesibilidad web de sujetos obligados</a></li>
+        <li><a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2 · Pautas de accesibilidad web</a></li>
+      </ul>
     </article>
     <article class="card info" id="install-card"><h3>Usar como aplicación</h3>
       <p id="install-guide">Puedes seguir usando esta versión web en el navegador. Si tu navegador ofrece instalación, también puedes abrirla desde un icono.</p>
       <div class="actions"><button type="button" class="action" id="install-app">Instalar app web</button></div>
     </article>
+  </section>
+  <section id="declaracion" class="page" aria-labelledby="declaration-title" hidden>
+    <h2 id="declaration-title">Declaración de accesibilidad</h2>
+    <article class="card info declaration">
+      <p>Busetas Cúcuta En Vivo es una aplicación académica para consultar rutas y paraderos simulados. Esta declaración describe la versión web local revisada el <time datetime="2026-12-03">3 de diciembre de 2026</time>.</p>
+      <h3>Meta y alcance</h3>
+      <p>La meta del proyecto es WCAG 2.1 nivel AA. La conformidad completa está pendiente de evaluación. La accesibilidad física de las busetas y los paraderos requiere confirmación del operador.</p>
+      <h3>Opciones disponibles</h3>
+      <p>La consulta pública ofrece recorridos en texto, guía con lectura en voz alta y transcripción, ajustes del tamaño de letra y contraste, pausa del seguimiento y navegación con teclado.</p>
+      <h3>Evaluación pendiente</h3>
+      <p>Se requieren pruebas con personas usuarias y tecnologías de apoyo en los flujos completos, además de revisar la versión Android en un dispositivo.</p>
+      <h3>Comunicar una barrera</h3>
+      <p>Indica la pantalla, lo que querías hacer y qué ocurrió. Evita incluir contraseñas o datos personales.</p>
+      <p><a href="https://github.com/andresdiegocotegarcia/ruta-de-busetas-/issues">Incidencias del repositorio de Busetas Cúcuta</a></p>
+      <p><a href="https://www.w3.org/TR/WCAG21/">WCAG 2.1, W3C</a> y <a href="https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_mintic_1519_2020.htm">Resolución 1519 de 2020, MinTIC</a>.</p>
+    </article>
+    <a class="action outline" href="#ayuda">Volver a ayuda y ajustes</a>
   </section>
 </main>
 

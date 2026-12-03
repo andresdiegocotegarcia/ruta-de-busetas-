@@ -1,6 +1,6 @@
-const name = 'busetas-cucuta-v5';
+const name = 'busetas-cucuta-v7';
 const resources = ['./index.html', './style.css', './app.js', './seguimiento.js', './accesibilidad.js', './administracion.js', './acceso.js',
-  './manifest.webmanifest', './bus-192.png', './bus-512.png'];
+  './manifest.webmanifest', './bus-192.png', './bus-512.png', './guia.wav'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(name).then(cache => cache.addAll(resources)).then(() => self.skipWaiting()));
 });

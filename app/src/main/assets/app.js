@@ -34,12 +34,14 @@ const escapeHtml = value => String(value).replace(/[&<>"']/g, char =>
 const badge = (route, round = false, neutral = false) =>
   `<span class="badge ${round ? 'round' : ''}" ${neutral ? '' : 'style="--route:' + route.color + '"'}>${route.id}</span>`;
 const query = byId('query');
+const busSelection = byId('bus-selection');
 const pages = [...document.querySelectorAll('main > section')];
-const links = [...document.querySelectorAll('nav a, .help-link')];
+const links = [...document.querySelectorAll('nav a, .help-link, #login-link')];
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 let filter = '';
 let selected = routes.find(route => route.bus)?.id || '';
 let noticeTimer;
-let pausedAt = null;
+let pausedAt = motionPreference.matches ? Date.now() : null;
 let pausedDuration = 0;
 let trips = sampleTrips;
 let historyOwner;
@@ -63,13 +65,18 @@ function renderMap() {
   byId('filters').innerHTML = [['', 'Todas (Cúcuta)'], ...routes.map(route => [route.id, 'Ruta ' + route.id])]
     .map(([id, label]) => `<button data-filter="${id}" aria-pressed="${filter === id}">${label}</button>`).join('');
   const visibleRoutes = routes.filter(route => !filter || route.id === filter);
+  busSelection.replaceChildren(new Option('Selecciona una ruta', ''), ...visibleRoutes
+    .filter(route => route.bus)
+    .map(route => new Option('Ruta ' + route.id + ' · ' + route.title, route.id)));
+  busSelection.value = selected;
+  busSelection.disabled = busSelection.options.length === 1;
   const lines = visibleRoutes.map(route => {
     const path = follow.mapRoute(route);
     const segments = follow.trace(path.points).map(segment =>
       `<line x1="${segment.x}" y1="${segment.y}" x2="${segment.endX}" y2="${segment.endY}"></line>`).join('');
     const stops = path.stops.map((index, i) => {
       const [x, y] = path.points[index];
-      return `<button class="stop" style="left:${x}%;top:${y}%" data-stop-route="${route.id}" data-stop="${i}" aria-label="${escapeHtml(route.stops[i])}"></button>`;
+      return `<button class="stop" style="left:${x}%;top:${y}%" data-stop-route="${route.id}" data-stop="${i}" aria-label="Ruta ${route.id}, parada ${i + 1}: ${escapeHtml(route.stops[i])}"></button>`;
     }).join('');
     return `<div style="--route:${route.color}"><svg class="route-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${segments}</svg>${stops}</div>`;
   }).join('');
@@ -79,8 +86,8 @@ function renderMap() {
     `<button class="marker" style="--route:${route.color}" data-bus="${route.id}" aria-label="Bus ${route.bus}, ruta ${route.id}">${route.id}</button>`).join('');
   byId('tracks').innerHTML = lines + labels + buses + (routes.length ? '' : '<p class="intro map-empty">Aún no hay rutas disponibles.</p>');
   const route = findRoute(selected);
-  byId('bus').innerHTML = route?.bus ? `<article class="card">
-    <div class="row">${badge(route, true)}<div><h3>Bus #${route.bus} • Ruta ${route.id}</h3>
+  byId('bus').innerHTML = route?.bus ? `<article class="card" aria-labelledby="bus-title">
+    <div class="row">${badge(route, true)}<div><h3 id="bus-title" tabindex="-1">Bus #${route.bus} • Ruta ${route.id}</h3>
     <p class="meta">Conductor: ${escapeHtml(route.driver)} | Placa: ${escapeHtml(route.plate)}</p></div>
     <button class="close" data-close aria-label="Cerrar ficha">×</button></div>
     <div class="telemetry"><div>Velocidad<strong>${route.speed} km/h</strong></div>
@@ -90,6 +97,17 @@ function renderMap() {
     <p class="meta direction" id="direction"></p>
     <div class="bus-actions"><button class="action" data-read="${route.id}">Escuchar ruta</button><button class="action outline" data-save="${route.id}">Guardar ruta</button></div></article>` : '';
   updateTracking();
+}
+
+busSelection.addEventListener('change', () => {
+  selected = busSelection.value;
+  renderMap();
+  if (selected) byId('bus-title').focus();
+});
+
+function updatePauseButton() {
+  byId('toggle').setAttribute('aria-pressed', pausedAt !== null);
+  byId('tracking-state').textContent = pausedAt === null ? '' : 'Seguimiento en pausa';
 }
 
 function updateTracking() {
@@ -107,26 +125,33 @@ function updateTracking() {
   }
 }
 
-byId('toggle').addEventListener('click', event => {
-  if (pausedAt === null) {
+function setTrackingPaused(paused) {
+  if (paused === (pausedAt !== null)) return;
+  if (paused) {
     pausedAt = Date.now();
   } else {
     pausedDuration += Date.now() - pausedAt;
     pausedAt = null;
   }
-  const paused = pausedAt !== null;
-  event.currentTarget.setAttribute('aria-pressed', paused);
-  event.currentTarget.textContent = paused ? 'Continuar' : 'Pausar';
+  updatePauseButton();
   updateTracking();
+}
+byId('toggle').addEventListener('click', () => setTrackingPaused(pausedAt === null));
+updatePauseButton();
+motionPreference.addEventListener('change', event => {
+  if (event.matches) setTrackingPaused(true);
 });
-setInterval(updateTracking, 1000);
+setInterval(() => {
+  if (pausedAt === null && !byId('mapa').hidden) updateTracking();
+}, 1000);
 
 function renderRoutes() {
   byId('routes').innerHTML = routes.map(route => `<article class="card">
   <div class="row">${badge(route)}<div><h3>${escapeHtml(route.title)}</h3><p class="meta">Origen: ${escapeHtml(route.origin)}<br>Destino: ${escapeHtml(route.destination)}</p></div></div>
   <strong class="stops-label">Paradas principales:</strong><ol class="stops">${route.stops.map(stop => '<li>' + escapeHtml(stop) + '</li>').join('')}</ol>
-  <div class="actions"><button class="action outline" data-read="${route.id}" data-read-stops>Oír paradas</button><button class="action outline" data-save="${route.id}">Guardar</button>
-  <button class="action" data-view="${route.id}">Ver en Mapa</button></div></article>`).join('') || '<p class="intro">Aún no hay rutas disponibles.</p>';
+  <p class="meta route-access">Accesibilidad de vehículos y paraderos por confirmar.</p>
+  <div class="actions"><button class="action outline" data-read="${route.id}" data-read-stops>Oír paradas de la ruta ${route.id}</button><button class="action outline" data-save="${route.id}">Guardar ruta ${route.id}</button>
+  <button class="action" data-view="${route.id}">Ver ruta ${route.id} en el mapa</button></div></article>`).join('') || '<p class="intro">Aún no hay rutas disponibles.</p>';
 }
 
 function renderHistory() {
@@ -152,8 +177,11 @@ function renderSearch() {
   ).includes(term));
   byId('results').innerHTML = !term ? '' : matches.length ? matches.map(route =>
     `<button class="card row result" data-view="${route.id}">${badge(route)}
-      <div><h3>${escapeHtml(route.title)}</h3><p class="meta">Toma la Ruta ${route.id} para llegar a tu destino.</p></div></button>`
+      <span><strong>${escapeHtml(route.title)}</strong><span class="meta result-detail">Ver recorrido en el mapa</span></span></button>`
   ).join('') : '<p class="intro">No encontramos una ruta para ese destino.</p>';
+  byId('search-status').textContent = term
+    ? matches.length === 1 ? 'Una ruta encontrada.' : matches.length + ' rutas encontradas.'
+    : '';
 }
 
 function openPage() {
@@ -161,17 +189,19 @@ function openPage() {
   if (id === 'screen') return;
   const session = access.session();
   const isAdmin = session?.role === 'admin';
-  let active = 'acceso';
-  if (session) {
-    const fallback = isAdmin ? 'administracion' : 'inicio';
-    active = id === 'administracion' && !isAdmin ? 'inicio' :
-      pages.some(page => page.id === id) && id !== 'acceso' ? id : fallback;
-  }
+  const fallback = isAdmin ? 'administracion' : session ? 'inicio' : 'acceso';
+  const allowed = pages.some(page => page.id === id) &&
+    (id !== 'administracion' || isAdmin) && (id !== 'historial' || session) &&
+    (id !== 'acceso' || !session);
+  const active = allowed ? id : fallback;
   if (active !== id) history.replaceState(null, '', '#' + active);
   document.body.classList.toggle('signed-out', !session);
   byId('admin-shortcut').hidden = !isAdmin;
   byId('admin-nav').hidden = !isAdmin;
-  loadHistory();
+  byId('history-nav').hidden = !session;
+  byId('login-link').hidden = Boolean(session);
+  if (session) loadHistory();
+  if (active === 'mapa') updateTracking();
   for (const page of pages) page.hidden = page.id !== active;
   for (const link of links) {
     if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
@@ -194,12 +224,13 @@ document.addEventListener('click', event => {
   } else if (bus) {
     selected = bus;
     renderMap();
-    byId('bus').querySelector('.close').focus();
+    byId('bus-title').focus();
   } else if (button.hasAttribute('data-close')) {
     const lastBus = selected;
     selected = '';
     renderMap();
-    byId('tracks').querySelector('[data-bus="' + lastBus + '"]').focus();
+    const lastMarker = byId('tracks').querySelector('[data-bus="' + lastBus + '"]');
+    (lastMarker || busSelection).focus();
   } else if (view) {
     filter = view;
     selected = findRoute(view)?.bus ? view : '';
@@ -208,7 +239,7 @@ document.addEventListener('click', event => {
   } else if (button.dataset.stopRoute) {
     const route = findRoute(button.dataset.stopRoute);
     showNotice('Ruta ' + route.id + ' · ' + route.stops[Number(button.dataset.stop)]);
-  } else if (save) {
+  } else if (save && access.session()) {
     const date = new Date().toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Bogota' });
     try {
       const updated = [{ id: save, date }, ...trips];
@@ -232,7 +263,11 @@ window.addEventListener('hashchange', () => {
   if (location.hash === '#buscar') {
     query.focus();
   } else {
-    byId('screen').focus();
+    const heading = pages.find(page => !page.hidden)?.querySelector('h2');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus();
+    } else byId('screen').focus();
   }
 });
 document.querySelector('.skip').addEventListener('click', event => {

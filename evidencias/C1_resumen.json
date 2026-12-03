@@ -1,0 +1,55 @@
+[
+  {
+    "phase": "antes",
+    "screen": "mapa",
+    "url": "http://127.0.0.1:4176/#mapa",
+    "axe": [
+      {
+        "id": "color-contrast",
+        "count": 4
+      }
+    ],
+    "lighthouse": 88,
+    "date": "2026-12-03T20:34:31.319Z"
+  },
+  {
+    "phase": "antes",
+    "screen": "buscar",
+    "url": "http://127.0.0.1:4176/#buscar",
+    "axe": [],
+    "lighthouse": 100,
+    "date": "2026-12-03T20:34:37.373Z"
+  },
+  {
+    "phase": "antes",
+    "screen": "ayuda",
+    "url": "http://127.0.0.1:4176/#ayuda",
+    "axe": [],
+    "lighthouse": 100,
+    "date": "2026-12-03T20:34:42.553Z"
+  },
+  {
+    "phase": "despues",
+    "screen": "mapa",
+    "url": "http://127.0.0.1:4177/#mapa",
+    "axe": [],
+    "lighthouse": 96,
+    "date": "2026-12-03T20:34:47.934Z"
+  },
+  {
+    "phase": "despues",
+    "screen": "buscar",
+    "url": "http://127.0.0.1:4177/#buscar",
+    "axe": [],
+    "lighthouse": 100,
+    "date": "2026-12-03T20:34:53.247Z"
+  },
+  {
+    "phase": "despues",
+    "screen": "ayuda",
+    "url": "http://127.0.0.1:4177/#ayuda",
+    "axe": [],
+    "lighthouse": 100,
+    "date": "2026-12-03T20:34:58.421Z"
+  }
+]

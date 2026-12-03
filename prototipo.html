@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es-CO">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo navegable de Busetas Cúcuta</title>
+<style>
+  :root{color-scheme:dark;background:#0e1319;color:#fbfbfc;font:100%/1.5 system-ui,sans-serif}
+  body{margin:0 auto;max-width:48rem;padding:1rem;overflow-wrap:anywhere}
+  header{border-bottom:1px solid #a4aebd;padding-block-end:1rem}
+  .skip{position:absolute;left:1rem;top:-10rem}.skip:focus{top:1rem}
+  nav{display:flex;flex-wrap:wrap;gap:.5rem}
+  a,button{color:#00e382}
+  nav a,button{display:inline-flex;align-items:center;min-height:44px;padding:0 .75rem;border:1px solid currentColor;border-radius:.5rem}
+  [aria-current=page],button{background:#00e382;color:#06120b}
+  section{padding:1rem;background:#161b22;border-radius:.75rem;margin-top:1rem}
+  label{display:block}
+  input,select,button{font:inherit}
+  input,select{box-sizing:border-box;min-height:44px;max-width:100%;padding:.4rem}
+  :focus-visible,h2:focus{outline:3px solid white;outline-offset:3px}
+</style>
+<body>
+<a class="skip" href="#principal">Ir al contenido</a>
+<header>
+  <h1>Busetas Cúcuta</h1>
+  <p>Prototipo académico con datos simulados</p>
+  <nav aria-label="Pantallas">
+    <a href="#inicio">Inicio</a><a href="#buscar">Buscar</a><a href="#rutas">Rutas</a>
+    <a href="#mapa">Seguimiento</a><a href="#ayuda">Accesibilidad</a>
+  </nav>
+</header>
+<main id="principal" tabindex="-1">
+  <section id="inicio"><h2 tabindex="-1">Inicio</h2><p>Consulta recorridos sin cuenta.</p><a href="#buscar">Buscar un destino</a></section>
+  <section id="buscar" hidden><h2 tabindex="-1">Buscar destino</h2>
+    <form id="search"><label for="term">Destino o paradero</label><input id="term" required placeholder="Ejemplo: Terminal"><button>Buscar</button></form>
+    <p id="result" role="status"></p><a id="result-link" href="#rutas" hidden>Consultar paradas de la ruta E1</a>
+  </section>
+  <section id="rutas" hidden><h2 tabindex="-1">Ruta E1</h2>
+    <ol><li>Prados del Norte</li><li>Terminal de Transportes</li><li>Ventura Plaza</li><li>Avenida Cero</li><li>Parque Santander</li></ol>
+    <a href="#mapa">Consultar seguimiento simulado</a>
+  </section>
+  <section id="mapa" hidden><h2 tabindex="-1">Seguimiento simulado</h2>
+    <p>Ruta E1. Próxima parada: Terminal de Transportes. Llegada de ejemplo: 4 minutos.</p>
+    <button type="button" id="pause" aria-pressed="false">Pausar seguimiento</button>
+    <p><a href="#rutas">Volver a las paradas</a></p>
+  </section>
+  <section id="ayuda" hidden><h2 tabindex="-1">Ajustes de accesibilidad</h2>
+    <label for="scale">Tamaño de letra</label><select id="scale"><option value="100">Normal (100 %)</option><option value="150">Muy grande (150 %)</option><option value="200">Extra grande (200 %)</option></select>
+    <p>El producto también ofrece alto contraste, reducción de movimiento y una guía con audio y transcripción.</p>
+  </section>
+</main>
+<script>
+  const sections = [...document.querySelectorAll('main section')];
+  const navigation = [...document.querySelectorAll('nav a')];
+  function showScreen(moveFocus) {
+    if (location.hash === '#principal') return;
+    const current = sections.find(section => '#' + section.id === location.hash) || sections[0];
+    for (const section of sections) section.hidden = section !== current;
+    for (const link of navigation) {
+      if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    if (moveFocus) current.querySelector('h2').focus();
+  }
+  showScreen(false);
+  window.addEventListener('hashchange', () => showScreen(true));
+  document.getElementById('search').addEventListener('submit', event => {
+    event.preventDefault();
+    const match = /terminal|ventura|prados|e1/i.test(document.getElementById('term').value);
+    document.getElementById('result').textContent = match ? 'Una ruta encontrada.' : 'En este prototipo, prueba con Terminal.';
+    document.getElementById('result-link').hidden = !match;
+  });
+  document.getElementById('scale').addEventListener('change', event => {
+    document.documentElement.style.fontSize = event.target.value + '%';
+  });
+  document.getElementById('pause').addEventListener('click', event => {
+    const button = event.currentTarget;
+    button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') !== 'true');
+  });
+</script>
+</body>
+</html>

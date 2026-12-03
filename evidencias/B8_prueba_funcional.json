@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-03T20:36:58.757Z",
+  "url": "http://127.0.0.1:4177",
+  "viewport": "320 × 760",
+  "checks": [
+    "Persistencia de letra al 200 %, alto contraste y reducción de movimiento",
+    "Siete pantallas públicas sin desplazamiento horizontal de página",
+    "Búsqueda y apertura del mapa con Tab, Mayús+Tab y Enter",
+    "Próximo paradero en texto",
+    "Restablecimiento al tamaño normal"
+  ]
+}

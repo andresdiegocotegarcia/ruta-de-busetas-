@@ -1,20 +1,20 @@
-﻿param([string]$Sdk = $env:ANDROID_HOME)
+﻿param([string]$Sdk = $env:ANDROID_HOME, [string]$Platform = 'android-35', [string]$BuildTools = '35.0.0', [string]$OutputApk = (Join-Path $PSScriptRoot 'Busetas-Cucuta.apk'))
 $ErrorActionPreference = 'Stop'
 if (!$Sdk) { $Sdk = $env:ANDROID_SDK_ROOT }
 if (!$Sdk) {
     $Sdk = @("$env:LOCALAPPDATA\Android\Sdk", "${env:ProgramFiles(x86)}\Android\android-sdk") |
-        Where-Object { Test-Path "$_\platforms\android-35\android.jar" } | Select-Object -First 1
+        Where-Object { Test-Path "$_\platforms\$Platform\android.jar" } | Select-Object -First 1
 }
-if (!$Sdk -or !(Test-Path "$Sdk\platforms\android-35\android.jar")) {
-    throw 'Indica la ubicación del SDK de Android con -Sdk. Se necesita la plataforma android-35.'
+if (!$Sdk -or !(Test-Path "$Sdk\platforms\$Platform\android.jar")) {
+    throw "Indica la ubicación del SDK de Android con -Sdk. Se necesita la plataforma $Platform."
 }
-$tools = Join-Path $Sdk 'build-tools\35.0.0'
-$android = Join-Path $Sdk 'platforms\android-35\android.jar'
-if (!(Test-Path "$tools\aapt2.exe")) { throw 'Se necesitan Android Build Tools 35.0.0.' }
+$tools = Join-Path $Sdk "build-tools\$BuildTools"
+$android = Join-Path $Sdk "platforms\$Platform\android.jar"
+if (!(Test-Path "$tools\aapt2.exe")) { throw "Se necesitan Android Build Tools $BuildTools." }
 $source = Join-Path $PSScriptRoot 'app\src\main'
 $work = Join-Path $PSScriptRoot 'build'
 $classes = Join-Path $work 'classes'
-$apk = Join-Path $PSScriptRoot 'Busetas-Cucuta.apk'
+$apk = $OutputApk
 New-Item -ItemType Directory -Force -Path $work, $classes | Out-Null
 
 function Invoke-BuildTool($Program, [string[]]$Arguments) {
